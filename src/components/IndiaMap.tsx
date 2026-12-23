@@ -59,9 +59,10 @@ export default function IndiaMap({
   useEffect(() => {
     if (!containerRef.current || mapRef.current) return;
 
+    const isMobile = window.innerWidth < 640;
     const map = L.map(containerRef.current, {
       center: [22.4, 79.8],
-      zoom: 5,
+      zoom: isMobile ? 4 : 5,
       minZoom: 4,
       maxZoom: 12,
       zoomControl: true,
@@ -152,10 +153,14 @@ export default function IndiaMap({
         router.push(`/destinations/${dest.id}`);
       });
 
+      const isCompact = window.innerWidth < 768;
       marker.bindPopup(popupEl, {
-        className: "cp-leaflet-popup cp-leaflet-popup-right",
-        offset: [116, 68],
+        className: isCompact
+          ? "cp-leaflet-popup"
+          : "cp-leaflet-popup cp-leaflet-popup-right",
+        offset: isCompact ? [0, -14] : [116, 68],
         closeButton: false,
+        autoPan: true,
         autoPanPadding: [24, 24],
       });
 
@@ -167,9 +172,10 @@ export default function IndiaMap({
     }
   }, [destinations, selectedDay, selectedDateLabel, activeCityId, onSelectCity, router]);
 
-  // Gently pan & open popup when a city is highlighted from sidebar hover/focus
+  // Gently open popup on desktop when a city is highlighted from sidebar hover/focus
   useEffect(() => {
     if (!activeCityId || !mapRef.current) return;
+    if (window.innerWidth < 1024) return;
     const marker = markersRef.current.get(activeCityId);
     if (!marker) return;
     marker.openPopup();

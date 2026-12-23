@@ -225,7 +225,7 @@ export function OverviewClient({
         </div>
 
         {/* Cities List — clicking a city expands into /destinations/[id] */}
-        <div className="px-5 py-3.5 flex-1 overflow-y-auto space-y-2">
+        <div className="px-5 py-3.5 flex-1 max-h-[220px] lg:max-h-none overflow-y-auto space-y-2">
           <span className="block text-[10px] font-bold uppercase tracking-[0.12em] text-slate-400">
             Cities • {selectedDateLabel}
           </span>
