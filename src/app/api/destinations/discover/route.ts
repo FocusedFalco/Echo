@@ -29,7 +29,7 @@ const DiscoverSchema = z.object({
   query: z.string().trim().min(2, "Enter at least 2 characters").max(60),
   category: z
     .enum(["Beach", "Hill", "Heritage", "Nature", "City"])
-    .default("City"),
+    .optional(),
   countryCode: z
     .string()
     .trim()
@@ -80,9 +80,14 @@ export async function POST(request: Request) {
       );
     }
 
-    const { category, countryCode } = parsed.data;
+    const { countryCode } = parsed.data;
     const cityName = titleCase(parsed.data.query);
     const id = slugifyCity(cityName);
+    const catalogMatch = INDIA_CATALOG.find(
+      (c) =>
+        c.id === id || c.name.toLowerCase() === cityName.toLowerCase()
+    );
+    const category = parsed.data.category ?? catalogMatch?.terrain ?? "City";
 
     if (!id) {
       return NextResponse.json(

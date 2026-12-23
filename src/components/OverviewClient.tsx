@@ -54,9 +54,6 @@ export function OverviewClient({
   // Add City Modal
   const [modalOpen, setModalOpen] = useState(false);
   const [newCityName, setNewCityName] = useState("");
-  const [newCityCategory, setNewCityCategory] = useState<
-    "Beach" | "Hill" | "Heritage" | "Nature" | "City"
-  >("City");
   const [newCityCountry, setNewCityCountry] = useState("IN");
   const [discovering, setDiscovering] = useState(false);
   const [discoverError, setDiscoverError] = useState<string | null>(null);
@@ -108,7 +105,6 @@ export function OverviewClient({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           query: newCityName.trim(),
-          category: newCityCategory,
           countryCode: newCityCountry,
         }),
       });
@@ -337,49 +333,21 @@ export function OverviewClient({
                 />
               </div>
 
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="block text-xs font-semibold text-slate-300 mb-1.5">
-                    Terrain
-                  </label>
-                  <select
-                    value={newCityCategory}
-                    onChange={(e) =>
-                      setNewCityCategory(
-                        e.target.value as
-                          | "Beach"
-                          | "Hill"
-                          | "Heritage"
-                          | "Nature"
-                          | "City"
-                      )
-                    }
-                    className="h-11 w-full rounded-md border border-[#404656] bg-[#242832] px-3 text-sm text-slate-100 focus:border-[#ff6b35] focus:outline-none"
-                  >
-                    <option value="City">City</option>
-                    <option value="Beach">Beach</option>
-                    <option value="Hill">Hill</option>
-                    <option value="Heritage">Heritage</option>
-                    <option value="Nature">Nature</option>
-                  </select>
-                </div>
-
-                <div>
-                  <label className="block text-xs font-semibold text-slate-300 mb-1.5">
-                    Country
-                  </label>
-                  <select
-                    value={newCityCountry}
-                    onChange={(e) => setNewCityCountry(e.target.value)}
-                    className="h-11 w-full rounded-md border border-[#404656] bg-[#242832] px-3 text-sm text-slate-100 focus:border-[#ff6b35] focus:outline-none"
-                  >
-                    {DISCOVER_COUNTRIES.map((c) => (
-                      <option key={c.code} value={c.code}>
-                        {c.label}
-                      </option>
-                    ))}
-                  </select>
-                </div>
+              <div>
+                <label className="block text-xs font-semibold text-slate-300 mb-1.5">
+                  Country
+                </label>
+                <select
+                  value={newCityCountry}
+                  onChange={(e) => setNewCityCountry(e.target.value)}
+                  className="h-11 w-full rounded-md border border-[#404656] bg-[#242832] px-3 text-sm text-slate-100 focus:border-[#ff6b35] focus:outline-none"
+                >
+                  {DISCOVER_COUNTRIES.map((c) => (
+                    <option key={c.code} value={c.code}>
+                      {c.label}
+                    </option>
+                  ))}
+                </select>
               </div>
 
               {discoverError ? (
