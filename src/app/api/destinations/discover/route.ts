@@ -67,8 +67,62 @@ function titleCase(input: string): string {
 async function geocodePlace(
   query: string,
   countryCode: string
-): Promise<{ lat: number; lon: number; countryCode?: string } | null> {
-  const fetchNominatim = async (params: URLSearchParams) => {
+): Promise<{ lat: number; lon: number; countryCode?: string; state?: string } | null> {
+  // Primary: Open-Meteo Geocoding (free, keyless, fast, Vercel-friendly)
+  const fetchOpenMeteo = async (withCountry: boolean) => {
+    const params = new URLSearchParams({
+      name: query,
+      count: "5",
+      format: "json",
+    });
+    const res = await fetch(
+      `https://geocoding-api.open-meteo.com/v1/search?${params.toString()}`,
+      { signal: AbortSignal.timeout(5000) }
+    );
+    if (!res.ok) return null;
+    const data = (await res.json()) as {
+      results?: Array<{
+        latitude: number;
+        longitude: number;
+        country_code?: string;
+        admin1?: string;
+      }>;
+    };
+    const results = data.results ?? [];
+    if (results.length === 0) return null;
+    const hit = withCountry
+      ? results.find(
+          (r) => r.country_code?.toUpperCase() === countryCode.toUpperCase()
+        )
+      : results[0];
+    if (!hit || !Number.isFinite(hit.latitude) || !Number.isFinite(hit.longitude)) {
+      return null;
+    }
+    return {
+      lat: hit.latitude,
+      lon: hit.longitude,
+      countryCode: hit.country_code?.toUpperCase(),
+      state: hit.admin1,
+    };
+  };
+
+  try {
+    const scopedMeteo = await fetchOpenMeteo(true);
+    if (scopedMeteo) return scopedMeteo;
+    const globalMeteo = await fetchOpenMeteo(false);
+    if (globalMeteo) return globalMeteo;
+  } catch {
+    // Fall through to Nominatim
+  }
+
+  // Fallback: OpenStreetMap Nominatim
+  try {
+    const params = new URLSearchParams({
+      q: query,
+      format: "json",
+      limit: "1",
+      addressdetails: "1",
+    });
     const res = await fetch(
       `https://nominatim.openstreetmap.org/search?${params.toString()}`,
       {
@@ -80,7 +134,7 @@ async function geocodePlace(
     const rows = (await res.json()) as Array<{
       lat: string;
       lon: string;
-      address?: { country_code?: string };
+      address?: { country_code?: string; state?: string };
     }>;
     const hit = rows[0];
     if (!hit) return null;
@@ -91,28 +145,8 @@ async function geocodePlace(
       lat,
       lon,
       countryCode: hit.address?.country_code?.toUpperCase(),
+      state: hit.address?.state,
     };
-  };
-
-  try {
-    const scoped = new URLSearchParams({
-      q: query,
-      format: "json",
-      limit: "1",
-      addressdetails: "1",
-      countrycodes: countryCode.toLowerCase(),
-    });
-    const scopedHit = await fetchNominatim(scoped);
-    if (scopedHit) return scopedHit;
-
-    // Fallback to global search if user forgot to change the Country dropdown
-    const globalParams = new URLSearchParams({
-      q: query,
-      format: "json",
-      limit: "1",
-      addressdetails: "1",
-    });
-    return await fetchNominatim(globalParams);
   } catch {
     return null;
   }
@@ -295,16 +329,22 @@ export async function POST(request: Request) {
     ]);
 
     const geocoded = catalogMatch
-      ? { lat: catalogMatch.lat, lon: catalogMatch.lon, countryCode: catalogMatch.countryCode }
+      ? {
+          lat: catalogMatch.lat,
+          lon: catalogMatch.lon,
+          countryCode: catalogMatch.countryCode,
+          state: catalogMatch.state,
+        }
       : await geocodePlace(cityName, countryCode);
     const resolvedLat = geocoded?.lat ?? 0;
     const resolvedLon = geocoded?.lon ?? 0;
     const resolvedCountry = geocoded?.countryCode ?? countryCode;
+    const resolvedState = geocoded?.state ?? resolvedCountry;
 
     await db.insert(destinations).values({
       id,
       name: cityName,
-      state: catalogMatch?.state ?? resolvedCountry,
+      state: resolvedState,
       countryCode: resolvedCountry,
       category,
       tagline: `Live discovered destination • baseline set from today's market`,
