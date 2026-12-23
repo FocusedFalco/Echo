@@ -57,6 +57,39 @@ export function OverviewClient({
   const [newCityCountry, setNewCityCountry] = useState("IN");
   const [discovering, setDiscovering] = useState(false);
   const [discoverError, setDiscoverError] = useState<string | null>(null);
+  const [removedIds, setRemovedIds] = useState<Set<string>>(() => new Set());
+  const [listError, setListError] = useState<string | null>(null);
+
+  const visibleDestinations = useMemo(
+    () => destinations.filter((d) => !removedIds.has(d.id)),
+    [destinations, removedIds]
+  );
+
+  const handleUntrack = async (destId: string, destName: string) => {
+    setListError(null);
+    // Optimistically hide the city for instant perceived latency
+    setRemovedIds((prev) => new Set(prev).add(destId));
+    try {
+      const res = await fetch(`/api/destinations/${destId}/untrack`, {
+        method: "DELETE",
+      });
+      if (!res.ok) {
+        const json = await res.json().catch(() => ({}));
+        throw new Error(json.error ?? `Failed to remove ${destName}.`);
+      }
+      router.refresh();
+    } catch (err) {
+      // Roll back optimistic removal if server request fails
+      setRemovedIds((prev) => {
+        const next = new Set(prev);
+        next.delete(destId);
+        return next;
+      });
+      setListError(
+        err instanceof Error ? err.message : `Could not remove ${destName}.`
+      );
+    }
+  };
 
   const futureDays = useMemo(() => {
     const first = destinations[0];
@@ -71,7 +104,7 @@ export function OverviewClient({
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
-    return destinations
+    return visibleDestinations
       .filter((d) => {
         if (!q) return true;
         return (
@@ -83,7 +116,7 @@ export function OverviewClient({
         (a, b) =>
           getPeakForDay(b, selectedDay) - getPeakForDay(a, selectedDay)
       );
-  }, [destinations, query, selectedDay]);
+  }, [visibleDestinations, query, selectedDay]);
 
   const openAddModal = (prefill = "") => {
     setNewCityName(prefill);
@@ -196,7 +229,15 @@ export function OverviewClient({
           <span className="block text-[10px] font-bold uppercase tracking-[0.12em] text-slate-400">
             Cities • {selectedDateLabel}
           </span>
-          {destinations.length === 0 && !query.trim() ? (
+          {listError && (
+            <p
+              role="alert"
+              className="rounded-md border border-red-500/40 bg-red-500/10 px-2.5 py-1.5 text-[11px] text-red-200"
+            >
+              {listError}
+            </p>
+          )}
+          {visibleDestinations.length === 0 && !query.trim() ? (
             <div className="rounded-lg border border-dashed border-[#404656] bg-[#242832] p-4 text-center space-y-2.5">
               <p className="text-xs text-slate-400">
                 No tracked cities yet. Add a city to start tracking its peak
@@ -257,13 +298,10 @@ export function OverviewClient({
                       type="button"
                       title={`Remove ${dest.name}`}
                       aria-label={`Remove ${dest.name}`}
-                      onClick={async (e) => {
+                      onClick={(e) => {
                         e.preventDefault();
                         e.stopPropagation();
-                        await fetch(`/api/destinations/${dest.id}/untrack`, {
-                          method: "DELETE",
-                        });
-                        router.refresh();
+                        void handleUntrack(dest.id, dest.name);
                       }}
                       className="opacity-0 group-hover:opacity-100 absolute right-2 p-0.5 text-slate-400 hover:text-red-400 transition-opacity cursor-pointer"
                     >
@@ -282,7 +320,7 @@ export function OverviewClient({
       {/* Right Full-Bleed Real Dark India Map */}
       <main className="relative flex-1 h-[56vh] min-h-[420px] lg:h-screen lg:ml-[320px] bg-[#1e222a] cp-content-enter">
         <IndiaMap
-          destinations={filtered.length > 0 ? filtered : destinations}
+          destinations={filtered.length > 0 ? filtered : visibleDestinations}
           selectedDay={selectedDay}
           selectedDateLabel={selectedDateLabel}
           activeCityId={activeCityId}

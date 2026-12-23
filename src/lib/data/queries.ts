@@ -1,4 +1,4 @@
-import { and, desc, eq } from "drizzle-orm";
+import { and, desc, eq, inArray } from "drizzle-orm";
 import { db } from "@/db";
 import { seedDatabase } from "@/db/seed";
 import { ensureDbSchema } from "@/db/bootstrap";
@@ -227,13 +227,75 @@ async function ensureSeeded() {
   }
 }
 
-export async function getAllDestinationSummaries(): Promise<DestinationSummaryDTO[]> {
+function safeParseJson<T>(raw: string, fallback: T): T {
+  try {
+    return JSON.parse(raw) as T;
+  } catch {
+    return fallback;
+  }
+}
+
+function resolveCoords(dest: typeof destinations.$inferSelect): {
+  lat: number;
+  lon: number;
+} {
+  if (dest.lat && dest.lat !== 0 && dest.lon && dest.lon !== 0) {
+    return { lat: dest.lat, lon: dest.lon };
+  }
+  return (
+    CATALOG_COORDS.get(dest.id) ??
+    FALLBACK_COORDS[dest.id] ?? { lat: 22.5, lon: 79.0 }
+  );
+}
+
+/**
+ * Fetches destination summaries, optionally scoped to specific IDs
+ * so per-user views avoid transferring unused rows from Turso.
+ */
+async function fetchDestinationSummaries(
+  filterIds?: string[]
+): Promise<DestinationSummaryDTO[]> {
   await ensureSeeded();
+  if (filterIds && filterIds.length === 0) return [];
+
+  const destQuery = filterIds
+    ? db
+        .select()
+        .from(destinations)
+        .where(
+          and(
+            eq(destinations.isActive, true),
+            inArray(destinations.id, filterIds)
+          )
+        )
+    : db.select().from(destinations).where(eq(destinations.isActive, true));
+
+  const forecastQuery = filterIds
+    ? db
+        .select()
+        .from(crowdForecasts)
+        .where(inArray(crowdForecasts.destinationId, filterIds))
+        .orderBy(desc(crowdForecasts.computedForDate))
+    : db
+        .select()
+        .from(crowdForecasts)
+        .orderBy(desc(crowdForecasts.computedForDate));
+
+  const snapQuery = filterIds
+    ? db
+        .select()
+        .from(dailySnapshots)
+        .where(inArray(dailySnapshots.destinationId, filterIds))
+        .orderBy(desc(dailySnapshots.snapshotDate))
+    : db
+        .select()
+        .from(dailySnapshots)
+        .orderBy(desc(dailySnapshots.snapshotDate));
 
   const [destRows, forecastRows, snapRows] = await Promise.all([
-    db.select().from(destinations).where(eq(destinations.isActive, true)),
-    db.select().from(crowdForecasts).orderBy(desc(crowdForecasts.computedForDate)),
-    db.select().from(dailySnapshots).orderBy(desc(dailySnapshots.snapshotDate)),
+    destQuery,
+    forecastQuery,
+    snapQuery,
   ]);
 
   const latestForecastByDest = new Map<string, (typeof forecastRows)[number]>();
@@ -254,17 +316,21 @@ export async function getAllDestinationSummaries(): Promise<DestinationSummaryDT
     latestSnapByDest.set(s.destinationId, entry);
   }
 
+  // Hoist IST date lookup once per request instead of per row
+  const todayIso = getTodayISTIso();
+
   return destRows
     .map((dest) => {
       const f = latestForecastByDest.get(dest.id);
       if (!f) return null;
+
       const snaps = latestSnapByDest.get(dest.id);
-      const todayIso = getTodayISTIso();
-      const dailyCurve = ensureSevenDayCurve(
-        JSON.parse(f.dailyCurveJson) as CurvePoint[],
-        todayIso
+      const rawCurve = safeParseJson<CurvePoint[]>(f.dailyCurveJson, []);
+      const dailyCurve = ensureSevenDayCurve(rawCurve, todayIso);
+      const factors = safeParseJson<ScoreBreakdown>(
+        f.factorsJson,
+        {} as ScoreBreakdown
       );
-      const factors = JSON.parse(f.factorsJson) as ScoreBreakdown;
       const isComputedToday = f.computedForDate === todayIso;
       const scoreNow = isComputedToday
         ? f.scoreNow
@@ -272,11 +338,7 @@ export async function getAllDestinationSummaries(): Promise<DestinationSummaryDT
       const scoreDay5 = isComputedToday
         ? f.scoreDay5
         : (dailyCurve.find((c) => c.dayOffset === 5)?.score ?? f.scoreDay5);
-
-      const fallbackCoord =
-        CATALOG_COORDS.get(dest.id) ?? FALLBACK_COORDS[dest.id] ?? { lat: 22.5, lon: 79.0 };
-      const lat = dest.lat && dest.lat !== 0 ? dest.lat : fallbackCoord.lat;
-      const lon = dest.lon && dest.lon !== 0 ? dest.lon : fallbackCoord.lon;
+      const { lat, lon } = resolveCoords(dest);
 
       return {
         id: dest.id,
@@ -319,6 +381,10 @@ export async function getAllDestinationSummaries(): Promise<DestinationSummaryDT
     .sort((a, b) => b.scoreDay5 - a.scoreDay5);
 }
 
+export async function getAllDestinationSummaries(): Promise<DestinationSummaryDTO[]> {
+  return fetchDestinationSummaries();
+}
+
 /**
  * Returns only the destinations tracked by a specific user.
  * New users with zero links receive [] without touching shared cached cities.
@@ -335,9 +401,7 @@ export async function getUserDestinationSummaries(
     .where(eq(userDestinations.userId, userId));
 
   if (links.length === 0) return [];
-  const allowed = new Set(links.map((l) => l.destinationId));
-  const all = await getAllDestinationSummaries();
-  return all.filter((d) => allowed.has(d.id));
+  return fetchDestinationSummaries(links.map((l) => l.destinationId));
 }
 
 export async function linkDestinationToUser(
