@@ -1,0 +1,41 @@
+name: CrowdPulse Scheduled Ingestion
+
+on:
+  schedule:
+    # Runs every 36 hours (keeps 5 pilot cities at ~200 SerpApi calls/month, safely under 250)
+    - cron: "0 4 */3 * *"
+    - cron: "0 16 2-30/3 * *"
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Run in dry-run mode (no API credits spent)"
+        required: false
+        default: "true"
+
+jobs:
+  ingest:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+      - run: npm ci
+      - name: Run ingestion pipeline
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          DATA_MODE: ${{ secrets.DATA_MODE || 'mock' }}
+          SERPAPI_API_KEY: ${{ secrets.SERPAPI_API_KEY }}
+          AMADEUS_CLIENT_ID: ${{ secrets.AMADEUS_CLIENT_ID }}
+          AMADEUS_CLIENT_SECRET: ${{ secrets.AMADEUS_CLIENT_SECRET }}
+          AMADEUS_ENV: test
+          BESTTIME_API_KEY_PRIVATE: ${{ secrets.BESTTIME_API_KEY_PRIVATE }}
+          OPENWEATHER_API_KEY: ${{ secrets.OPENWEATHER_API_KEY }}
+          SERPAPI_MONTHLY_BUDGET: "220"
+        run: |
+          if [ "${{ github.event.inputs.dry_run }}" = "true" ]; then
+            npm run ingest -- --dry-run
+          else
+            npm run ingest
+          fi

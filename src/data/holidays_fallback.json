@@ -1,0 +1,64 @@
+{
+  "IN": [
+    {
+      "date": "2026-01-26",
+      "localName": "Republic Day",
+      "name": "Republic Day",
+      "longWeekend": true
+    },
+    {
+      "date": "2026-03-04",
+      "localName": "Holi",
+      "name": "Holi",
+      "longWeekend": true
+    },
+    {
+      "date": "2026-04-03",
+      "localName": "Good Friday",
+      "name": "Good Friday",
+      "longWeekend": true
+    },
+    {
+      "date": "2026-08-15",
+      "localName": "Independence Day",
+      "name": "Independence Day",
+      "longWeekend": true
+    },
+    {
+      "date": "2026-10-02",
+      "localName": "Gandhi Jayanti",
+      "name": "Gandhi Jayanti",
+      "longWeekend": true
+    },
+    {
+      "date": "2026-10-20",
+      "localName": "Dussehra",
+      "name": "Dussehra",
+      "longWeekend": false
+    },
+    {
+      "date": "2026-11-08",
+      "localName": "Diwali",
+      "name": "Diwali",
+      "longWeekend": true
+    },
+    {
+      "date": "2026-12-25",
+      "localName": "Christmas Day",
+      "name": "Christmas Day",
+      "longWeekend": true
+    },
+    {
+      "date": "2026-12-26",
+      "localName": "Christmas Long Weekend",
+      "name": "Christmas Long Weekend",
+      "longWeekend": true
+    },
+    {
+      "date": "2026-12-31",
+      "localName": "New Year's Eve",
+      "name": "New Year's Eve",
+      "longWeekend": true
+    }
+  ]
+}

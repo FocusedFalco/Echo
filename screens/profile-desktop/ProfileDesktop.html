@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Profile — CrowdPulse</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" src="../../tailwind.config.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; } [hidden] { display: none !important; }</style>
+</head>
+<body class="bg-background text-on-background font-body min-h-screen antialiased">
+  <div class="min-h-screen flex flex-col lg:flex-row">
+    <!-- Left Sidebar (Fixed 320px on Desktop, matches IndiaMapDesktop / MapDetailDesktop shell) -->
+    <aside class="w-full lg:w-[320px] shrink-0 bg-surface border-b lg:border-b-0 lg:border-r border-outline-variant flex flex-col">
+      <!-- Top Header: Digital Clock + Date + Green Pin India -->
+      <div class="px-gutter-lg py-gutter-lg border-b border-outline-variant flex flex-col gap-gutter-xs">
+        <div class="flex items-center justify-between gap-gutter-sm">
+          <span data-design-text-token="headline-lg" class="font-display text-headline-lg text-on-surface tabular-nums tracking-tight">14:18:04</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant tracking-wider">CROWDPULSE</span>
+        </div>
+        <div class="flex items-center gap-gutter-sm">
+          <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant tabular-nums">Dec 21, 2026</span>
+          <span class="inline-flex items-center gap-1">
+            <span class="w-2 h-2 rounded-full bg-go" aria-hidden="true"></span>
+            <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">India</span>
+          </span>
+        </div>
+      </div>
+
+      <!-- Back to Map -->
+      <div class="px-gutter-lg py-gutter-md border-b border-outline-variant">
+        <a href="../india-map-desktop/IndiaMapDesktop.html" class="inline-flex items-center gap-gutter-sm min-h-[40px] text-on-surface hover:text-primary transition-colors duration-state-change ease-state-change">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_back</span>
+          <span data-design-text-token="label-lg" class="font-label text-label-lg">Back to India Map</span>
+        </a>
+      </div>
+
+      <!-- Tracked Cities Quick List -->
+      <div class="px-gutter-lg py-gutter-md flex-1 flex flex-col gap-gutter-sm">
+        <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant tracking-wider">CITIES</span>
+        <ul class="flex flex-col gap-gutter-xs" role="list">
+          <li>
+            <a href="../map-detail-desktop/MapDetailDesktop.html" class="flex items-center justify-between px-3 py-2.5 rounded-sm hover:bg-surface-container transition-colors">
+              <span class="flex items-center gap-gutter-sm"><span class="w-2.5 h-2.5 rounded-full bg-dont-go"></span><span data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Goa</span></span>
+              <span data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface-variant tabular-nums">84</span>
+            </a>
+          </li>
+          <li>
+            <a href="../map-detail-desktop/MapDetailDesktop.html" class="flex items-center justify-between px-3 py-2.5 rounded-sm hover:bg-surface-container transition-colors">
+              <span class="flex items-center gap-gutter-sm"><span class="w-2.5 h-2.5 rounded-full bg-go"></span><span data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Gokarna</span></span>
+              <span data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface-variant tabular-nums">49</span>
+            </a>
+          </li>
+          <li>
+            <a href="../map-detail-desktop/MapDetailDesktop.html" class="flex items-center justify-between px-3 py-2.5 rounded-sm hover:bg-surface-container transition-colors">
+              <span class="flex items-center gap-gutter-sm"><span class="w-2.5 h-2.5 rounded-full bg-mid"></span><span data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Coorg</span></span>
+              <span data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface-variant tabular-nums">68</span>
+            </a>
+          </li>
+          <li>
+            <a href="../map-detail-desktop/MapDetailDesktop.html" class="flex items-center justify-between px-3 py-2.5 rounded-sm hover:bg-surface-container transition-colors">
+              <span class="flex items-center gap-gutter-sm"><span class="w-2.5 h-2.5 rounded-full bg-dont-go"></span><span data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Jaipur</span></span>
+              <span data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface-variant tabular-nums">86</span>
+            </a>
+          </li>
+        </ul>
+      </div>
+
+      <!-- Sidebar Bottom: Profile Link (Active) -->
+      <div class="px-gutter-lg py-gutter-md border-t border-outline-variant mt-auto">
+        <a href="ProfileDesktop.html" aria-current="page" class="flex items-center justify-between gap-gutter-sm px-3 py-2.5 rounded-sm bg-surface-container border border-primary/50">
+          <div class="flex items-center gap-gutter-sm min-w-0">
+            <span class="w-8 h-8 rounded-full bg-primary text-on-primary font-label text-label-md flex items-center justify-center shrink-0">AS</span>
+            <div class="flex flex-col min-w-0">
+              <span data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface truncate">Aarav Sharma</span>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-primary-container truncate">Traveler Profile</span>
+            </div>
+          </div>
+          <span class="material-symbols-outlined text-title-md text-primary shrink-0" aria-hidden="true">person</span>
+        </a>
+      </div>
+    </aside>
+
+    <!-- Main Profile Canvas -->
+    <main class="flex-1 bg-background p-gutter-xl flex flex-col gap-gutter-lg max-w-[1040px]">
+      <!-- Traveler Identity Header Card -->
+      <section class="bg-surface border border-outline-variant rounded-md p-gutter-lg flex flex-col md:flex-row md:items-center justify-between gap-gutter-lg">
+        <div class="flex items-center gap-gutter-md">
+          <div class="w-16 h-16 rounded-full bg-primary-container border border-primary/40 text-on-primary-container font-display text-headline-md flex items-center justify-center shrink-0">AS</div>
+          <div class="flex flex-col gap-gutter-xs">
+            <h1 id="profileName" data-design-text-token="headline-lg" class="font-display text-headline-lg text-on-surface">Aarav Sharma</h1>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">
+              aarav.sharma@crowdpulse.in • Bengaluru, India
+            </p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-gutter-md shrink-0">
+          <div class="bg-surface-container-low border border-outline-variant rounded-md px-gutter-lg py-gutter-md flex items-center gap-gutter-lg">
+            <div class="flex flex-col gap-0.5">
+              <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant tracking-wider">TRACKED</span>
+              <span data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface tabular-nums">8 Cities</span>
+            </div>
+            <div class="w-px h-10 bg-outline-variant" aria-hidden="true"></div>
+            <div class="flex flex-col gap-0.5">
+              <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant tracking-wider">HOME BASE</span>
+              <span data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">Bengaluru</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Personal Details -->
+      <section class="bg-surface border border-outline-variant rounded-md p-gutter-lg flex flex-col gap-gutter-md">
+        <header class="flex items-center justify-between gap-gutter-sm">
+          <h2 data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface">Personal Details</h2>
+        </header>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-gutter-md">
+          <div class="bg-surface-container-low border border-outline-variant rounded-sm px-gutter-md py-gutter-sm flex flex-col gap-0.5">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant tracking-wider">AGE</span>
+            <span data-design-text-token="title-md" class="font-title text-title-md text-on-surface tabular-nums">27</span>
+          </div>
+          <div class="bg-surface-container-low border border-outline-variant rounded-sm px-gutter-md py-gutter-sm flex flex-col gap-0.5">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant tracking-wider">GENDER</span>
+            <span data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Male</span>
+          </div>
+          <div class="bg-surface-container-low border border-outline-variant rounded-sm px-gutter-md py-gutter-sm flex flex-col gap-0.5 min-w-0">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant tracking-wider">EMAIL</span>
+            <span data-design-text-token="title-md" class="font-title text-title-md text-on-surface truncate">aarav.sharma@crowdpulse.in</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Notification Settings -->
+      <section class="bg-surface border border-outline-variant rounded-md p-gutter-lg flex flex-col gap-gutter-md">
+        <h2 data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface">Alert Notifications</h2>
+        <div id="notificationToggles" class="flex flex-col divide-y divide-outline-variant">
+          <!-- Rendered by script -->
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      const TERRAINS = [
+        { id: 'Beach', selected: true },
+        { id: 'Coastal', selected: true },
+        { id: 'Hill', selected: true },
+        { id: 'Heritage', selected: false },
+        { id: 'Nature', selected: true },
+        { id: 'City', selected: false },
+      ];
+
+      const BUDGETS = [
+        { id: 'budget', label: 'Budget (<₹2.5k)' },
+        { id: 'mid', label: 'Mid-Range (₹2.5k–₹6k)' },
+        { id: 'luxury', label: 'Luxury (₹6k+)' },
+      ];
+      let selectedBudget = 'mid';
+
+      const TRACKED = [
+        { name: 'Goa', state: 'Goa', now: 68, peak: 84, date: '26 Dec', alert: true },
+        { name: 'Gokarna', state: 'Karnataka', now: 44, peak: 49, date: '26 Dec', alert: true },
+        { name: 'Coorg', state: 'Karnataka', now: 54, peak: 68, date: '26 Dec', alert: true },
+        { name: 'Jaipur', state: 'Rajasthan', now: 72, peak: 86, date: '26 Dec', alert: true },
+        { name: 'Manali', state: 'Himachal Pradesh', now: 66, peak: 81, date: '26 Dec', alert: true },
+        { name: 'Shimla', state: 'Himachal Pradesh', now: 59, peak: 73, date: '26 Dec', alert: false },
+        { name: 'Agra', state: 'Uttar Pradesh', now: 62, peak: 71, date: '26 Dec', alert: false },
+      ];
+
+      const NOTIFICATIONS = [
+        { id: 'spike', title: '7-Day Peak Spike Alerts', desc: 'Notify when a tracked city is projected to cross into high-crowd territory', enabled: true },
+        { id: 'similar', title: 'Quiet Alternative Suggestions', desc: 'Recommend calmer Indian destinations with matching terrain and stay budget', enabled: true },
+        { id: 'digest', title: 'Weekly India Crowd Digest', desc: 'Summary of next-week crowd trends every Monday morning', enabled: false },
+      ];
+
+      function getTier(score) {
+        if (score >= 75) return { dot: 'bg-dont-go', text: 'text-on-dont-go-container' };
+        if (score >= 50) return { dot: 'bg-mid', text: 'text-mid' };
+        return { dot: 'bg-go', text: 'text-go' };
+      }
+
+      function renderNotifications() {
+        const container = document.getElementById('notificationToggles');
+        container.innerHTML = NOTIFICATIONS.map((n, idx) => {
+          const toggleBg = n.enabled ? 'bg-primary' : 'bg-surface-container';
+          const knobPos = n.enabled ? 'translate-x-5' : 'translate-x-0.5';
+          return `
+            <div class="py-gutter-md flex items-center justify-between gap-gutter-md">
+              <div class="flex flex-col gap-0.5">
+                <span data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface">${n.title}</span>
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">${n.desc}</span>
+              </div>
+              <button
+                type="button"
+                role="switch"
+                aria-checked="${n.enabled}"
+                aria-label="${n.title}"
+                data-notif-idx="${idx}"
+                class="relative inline-flex items-center w-11 h-6 rounded-full shrink-0 ${toggleBg} transition-colors duration-state-change ease-state-change"
+              >
+                <span class="inline-block w-5 h-5 rounded-full bg-on-background transform ${knobPos} transition-transform duration-state-change ease-state-change"></span>
+              </button>
+            </div>
+          `;
+        }).join('');
+
+        container.querySelectorAll('button[role="switch"]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const i = Number(btn.getAttribute('data-notif-idx'));
+            NOTIFICATIONS[i].enabled = !NOTIFICATIONS[i].enabled;
+            renderNotifications();
+          });
+        });
+      }
+
+      renderNotifications();
+    })();
+  </script>
+</body>
+</html>

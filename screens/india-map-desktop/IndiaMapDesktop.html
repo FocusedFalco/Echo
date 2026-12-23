@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CrowdPulse — India Crowd Map</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" src="../../tailwind.config.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+    @keyframes pulse-halo {
+      0%, 100% { transform: scale(1); opacity: 0.92; }
+      50% { transform: scale(1.28); opacity: 0.58; }
+    }
+    .pulse-ring {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: pulse-halo 2.4s ease-in-out infinite;
+    }
+  </style>
+</head>
+<body class="bg-background text-on-background font-body min-h-screen antialiased">
+  <div class="min-h-screen flex flex-col lg:flex-row">
+    <!-- Left Sidebar (Fixed 320px on Desktop) -->
+    <aside class="w-full lg:w-[320px] shrink-0 bg-surface border-b lg:border-b-0 lg:border-r border-outline-variant flex flex-col">
+      <!-- 1. Top Header: Digital Clock + Date + Green Pin India -->
+      <div class="px-gutter-lg py-gutter-lg border-b border-outline-variant flex flex-col gap-gutter-xs">
+        <div class="flex items-center justify-between gap-gutter-sm">
+          <span id="liveClock" data-design-text-token="headline-lg" class="font-display text-headline-lg text-on-surface tabular-nums tracking-tight">14:18:04</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant tracking-wider">CROWDPULSE</span>
+        </div>
+        <div class="flex items-center gap-gutter-sm">
+          <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant tabular-nums">Dec 21, 2026</span>
+          <span class="inline-flex items-center gap-1">
+            <span class="w-2 h-2 rounded-full bg-go" aria-hidden="true"></span>
+            <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">India</span>
+          </span>
+        </div>
+      </div>
+
+      <!-- 2. Two Stacked KPI Readouts -->
+      <div class="px-gutter-lg py-gutter-md border-b border-outline-variant flex flex-col gap-gutter-xs">
+        <div class="flex items-center gap-gutter-sm">
+          <span class="w-2 h-2 rounded-full bg-primary" aria-hidden="true"></span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant tracking-wider">TRACKED PLACES</span>
+        </div>
+        <span id="trackedCount" data-design-text-token="display-lg" class="font-display text-display-lg text-on-surface tabular-nums">8</span>
+      </div>
+
+      <!-- 3. Compact 7-Day Future Date Selector Strip -->
+      <div class="px-gutter-lg py-gutter-md border-b border-outline-variant flex flex-col gap-gutter-sm">
+        <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant tracking-wider">SELECT DATE (NEXT 7 DAYS)</span>
+        <div id="dateStrip" class="flex items-center gap-gutter-xs overflow-x-auto pb-1" role="tablist" aria-label="Select future date">
+          <!-- Pills rendered by script -->
+        </div>
+      </div>
+
+      <!-- 4. Minimal Search Bar + Compact + Add City Button -->
+      <div class="px-gutter-lg py-gutter-md border-b border-outline-variant flex items-center gap-gutter-sm">
+        <label class="relative flex-1 flex items-center">
+          <span class="sr-only font-label text-label-md" data-design-text-token="label-md">Search city</span>
+          <span class="material-symbols-outlined absolute left-3 text-on-surface-variant text-title-md pointer-events-none" aria-hidden="true">search</span>
+          <input
+            id="citySearch"
+            type="search"
+            placeholder="Search city..."
+            class="w-full min-h-[40px] pl-9 pr-3 py-1.5 rounded-sm bg-surface-container-low border border-outline-variant text-on-surface font-body text-body-sm placeholder:text-outline focus:border-primary focus-visible:ring-2 focus-visible:ring-primary outline-none"
+          >
+        </label>
+        <button
+          id="openAddModalBtn"
+          type="button"
+          class="min-h-[40px] px-3 py-1.5 rounded-sm bg-primary text-on-primary font-label hover:opacity-90 shrink-0 transition-opacity duration-state-change ease-state-change"
+        >
+          <span data-design-text-token="label-md" class="font-label text-label-md">+ Add City</span>
+        </button>
+      </div>
+
+      <!-- 5. Cities List -->
+      <div class="px-gutter-lg py-gutter-md flex-1 flex flex-col gap-gutter-sm">
+        <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant tracking-wider">CITIES</span>
+        <ul id="citiesList" class="flex flex-col gap-gutter-xs" role="list">
+          <!-- Rows rendered by script -->
+        </ul>
+      </div>
+
+      <!-- 6. Sidebar Bottom: Profile Link -->
+      <div class="px-gutter-lg py-gutter-md border-t border-outline-variant mt-auto">
+        <a href="../profile-desktop/ProfileDesktop.html" class="flex items-center justify-between gap-gutter-sm px-3 py-2.5 rounded-sm hover:bg-surface-container transition-colors duration-state-change ease-state-change group">
+          <div class="flex items-center gap-gutter-sm min-w-0">
+            <span class="w-8 h-8 rounded-full bg-primary-container text-on-primary-container font-label text-label-md flex items-center justify-center shrink-0">AS</span>
+            <div class="flex flex-col min-w-0">
+              <span data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface truncate group-hover:text-primary transition-colors">Aarav Sharma</span>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant truncate">Traveler Profile</span>
+            </div>
+          </div>
+          <span class="material-symbols-outlined text-title-md text-on-surface-variant group-hover:text-primary transition-colors shrink-0" aria-hidden="true">chevron_right</span>
+        </a>
+      </div>
+    </aside>
+
+    <!-- Right Main Area: Full-Bleed Dark Map of India -->
+    <main class="relative flex-1 bg-background min-h-[680px] lg:min-h-screen flex items-center justify-center overflow-hidden p-gutter-md">
+      <div class="relative w-full max-w-[860px] aspect-square flex items-center justify-center">
+        <img
+          src="../../images/india_dark_map.jpg"
+          alt="Dark CartoDB Dark Matter style map of India showing road networks and state borders"
+          class="w-full h-full object-cover rounded-md select-none pointer-events-none"
+        >
+        <svg id="indiaMapSvg" viewBox="0 0 760 760" class="absolute inset-0 w-full h-full" role="img" aria-label="Interactive dark map of India showing destination crowd peaks">
+          <defs>
+            <radialGradient id="heat-go" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="#6EE7B7" stop-opacity="0.95" />
+              <stop offset="28%" stop-color="#10B981" stop-opacity="0.6" />
+              <stop offset="65%" stop-color="#10B981" stop-opacity="0.18" />
+              <stop offset="100%" stop-color="#10B981" stop-opacity="0" />
+            </radialGradient>
+            <radialGradient id="heat-mid" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="#FCD34D" stop-opacity="0.95" />
+              <stop offset="28%" stop-color="#F59E0B" stop-opacity="0.6" />
+              <stop offset="65%" stop-color="#F59E0B" stop-opacity="0.18" />
+              <stop offset="100%" stop-color="#F59E0B" stop-opacity="0" />
+            </radialGradient>
+            <radialGradient id="heat-dont-go" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="#FCA5A5" stop-opacity="0.95" />
+              <stop offset="28%" stop-color="#EF4444" stop-opacity="0.65" />
+              <stop offset="65%" stop-color="#EF4444" stop-opacity="0.2" />
+              <stop offset="100%" stop-color="#EF4444" stop-opacity="0" />
+            </radialGradient>
+          </defs>
+          <!-- City Dots Group (Rendered by script) -->
+          <g id="mapDotsLayer"></g>
+        </svg>
+
+        <!-- Floating Dark Popup Card Anchored Beside Active Dot -->
+        <div
+          id="mapPopupCard"
+          class="hidden absolute z-20 w-64 bg-surface border border-outline-variant rounded-md p-gutter-md shadow-2xl flex flex-col gap-gutter-sm"
+          style="top: 56%; left: 32%;"
+        >
+          <!-- Rendered by script -->
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Add City Modal -->
+  <div id="addPlaceModalBackdrop" hidden class="fixed inset-0 z-50 bg-background/80 flex items-center justify-center p-gutter-md">
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="modalTitle"
+      class="w-full max-w-md bg-surface border border-outline-variant rounded-xl p-gutter-lg flex flex-col gap-gutter-lg shadow-2xl"
+    >
+      <header class="flex items-center justify-between gap-gutter-md">
+        <h2 id="modalTitle" data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">Add a New Place</h2>
+        <button id="closeModalBtn" type="button" aria-label="Close dialog" class="inline-flex items-center justify-center w-10 h-10 rounded-full bg-surface-container-low text-on-surface-variant hover:bg-surface-container">
+          <span class="material-symbols-outlined text-title-lg" aria-hidden="true">close</span>
+        </button>
+      </header>
+
+      <form id="addPlaceForm" class="flex flex-col gap-gutter-md">
+        <label class="flex flex-col gap-gutter-sm">
+          <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Destination Name</span>
+          <input
+            id="newPlaceName"
+            type="text"
+            required
+            placeholder="e.g. Hampi, Pondicherry, Udaipur"
+            class="w-full min-h-[44px] px-4 py-2.5 rounded-DEFAULT bg-surface-container-low border border-outline-variant text-on-surface font-body text-body-md placeholder:text-outline focus:border-primary focus-visible:ring-2 focus-visible:ring-primary outline-none"
+          >
+        </label>
+
+        <label class="flex flex-col gap-gutter-sm">
+          <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Terrain</span>
+          <select id="newPlaceTerrain" class="w-full min-h-[44px] px-4 py-2.5 rounded-DEFAULT bg-surface-container-low border border-outline-variant text-on-surface font-body text-body-md focus:border-primary focus-visible:ring-2 focus-visible:ring-primary outline-none">
+            <option value="City">City</option>
+            <option value="Beach">Beach</option>
+            <option value="Hill">Hill</option>
+            <option value="Heritage">Heritage</option>
+            <option value="Nature">Nature</option>
+          </select>
+        </label>
+
+        <button type="submit" class="min-h-[44px] w-full px-5 py-2.5 rounded-full bg-primary text-on-primary font-label hover:opacity-90">
+          <span data-design-text-token="label-lg" class="font-label text-label-lg">+ Add &amp; View Forecast</span>
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const DAYS = [
+        { day: 'Tue', date: '22 Dec', short: 'Tue 22' },
+        { day: 'Wed', date: '23 Dec', short: 'Wed 23' },
+        { day: 'Thu', date: '24 Dec', short: 'Thu 24' },
+        { day: 'Fri', date: '25 Dec', short: 'Fri 25' },
+        { day: 'Sat', date: '26 Dec', short: 'Sat 26' },
+        { day: 'Sun', date: '27 Dec', short: 'Sun 27' },
+        { day: 'Mon', date: '28 Dec', short: 'Mon 28' },
+      ];
+
+      const CITIES = [
+        { id: 'goa', name: 'Goa', state: 'Goa', x: 209, y: 498, now: 68, forecast: [64, 67, 72, 79, 84, 81, 71] },
+        { id: 'gokarna', name: 'Gokarna', state: 'Karnataka', x: 217, y: 521, now: 44, forecast: [41, 43, 46, 48, 49, 47, 42] },
+        { id: 'coorg', name: 'Coorg', state: 'Karnataka', x: 247, y: 574, now: 54, forecast: [49, 52, 57, 65, 68, 64, 53] },
+        { id: 'jaipur', name: 'Jaipur', state: 'Rajasthan', x: 255, y: 255, now: 72, forecast: [69, 71, 75, 81, 86, 82, 73] },
+        { id: 'manali', name: 'Manali', state: 'Himachal Pradesh', x: 289, y: 141, now: 66, forecast: [61, 64, 70, 76, 81, 78, 67] },
+        { id: 'shimla', name: 'Shimla', state: 'Himachal Pradesh', x: 293, y: 163, now: 59, forecast: [55, 58, 63, 69, 73, 70, 58] },
+        { id: 'agra', name: 'Agra', state: 'Uttar Pradesh', x: 308, y: 247, now: 62, forecast: [58, 60, 64, 68, 71, 67, 59] },
+        { id: 'alappuzha', name: 'Alappuzha', state: 'Kerala', x: 262, y: 650, now: 39, forecast: [36, 38, 41, 45, 47, 44, 37] },
+      ];
+
+      let selectedDayIndex = 4; // Sat 26 Dec
+      let activeCityId = 'goa';
+      let searchQuery = '';
+
+      const dateStrip = document.getElementById('dateStrip');
+      const citiesList = document.getElementById('citiesList');
+      const citySearch = document.getElementById('citySearch');
+      const trackedCount = document.getElementById('trackedCount');
+      const mapDotsLayer = document.getElementById('mapDotsLayer');
+      const mapPopupCard = document.getElementById('mapPopupCard');
+      const openAddModalBtn = document.getElementById('openAddModalBtn');
+      const modalBackdrop = document.getElementById('addPlaceModalBackdrop');
+      const closeModalBtn = document.getElementById('closeModalBtn');
+      const addPlaceForm = document.getElementById('addPlaceForm');
+      const newPlaceName = document.getElementById('newPlaceName');
+
+      function getTier(score) {
+        if (score >= 75) {
+          return {
+            label: "DON'T GO",
+            dotClass: 'bg-dont-go',
+            textClass: 'text-on-dont-go-container',
+            pillClass: 'bg-dont-go-container text-on-dont-go-container',
+            hex: '#EF4444',
+          };
+        }
+        if (score >= 50) {
+          return {
+            label: 'MID',
+            dotClass: 'bg-mid',
+            textClass: 'text-mid',
+            pillClass: 'bg-mid-container text-on-mid-container',
+            hex: '#F59E0B',
+          };
+        }
+        return {
+          label: 'GO',
+          dotClass: 'bg-go',
+          textClass: 'text-go',
+          pillClass: 'bg-go-container text-on-go-container',
+          hex: '#10B981',
+        };
+      }
+
+      function renderDateStrip() {
+        dateStrip.innerHTML = DAYS.map((d, idx) => {
+          const active = idx === selectedDayIndex;
+          const cls = active
+            ? 'bg-primary text-on-primary border-primary'
+            : 'bg-surface-container-low text-on-surface-variant border-outline-variant hover:text-on-surface';
+          return `
+            <button
+              type="button"
+              role="tab"
+              aria-selected="${active}"
+              data-day-index="${idx}"
+              class="day-pill min-h-[36px] px-2.5 py-1 rounded-sm border shrink-0 transition-colors duration-state-change ease-state-change ${cls}"
+            >
+              <span data-design-text-token="label-md" class="font-label text-label-md tabular-nums">${d.short}</span>
+            </button>
+          `;
+        }).join('');
+
+        dateStrip.querySelectorAll('.day-pill').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            selectedDayIndex = Number(btn.dataset.dayIndex);
+            renderAll();
+          });
+        });
+      }
+
+      function renderCitiesList() {
+        const q = searchQuery.trim().toLowerCase();
+        const filtered = CITIES.filter((c) => !q || c.name.toLowerCase().includes(q));
+        trackedCount.textContent = String(CITIES.length);
+
+        citiesList.innerHTML = filtered.map((city) => {
+          const score = city.forecast[selectedDayIndex];
+          const tier = getTier(score);
+          const isActive = city.id === activeCityId;
+          return `
+            <li>
+              <a
+                href="../map-detail-desktop/MapDetailDesktop.html"
+                data-city-id="${city.id}"
+                class="flex items-center justify-between gap-gutter-sm px-3 py-2.5 rounded-sm transition-colors duration-state-change ease-state-change ${isActive ? 'bg-surface-container' : 'hover:bg-surface-container-low'}"
+              >
+                <span class="flex items-center gap-gutter-sm">
+                  <span class="w-2.5 h-2.5 rounded-full ${tier.dotClass}" style="box-shadow: 0 0 10px ${tier.hex};" aria-hidden="true"></span>
+                  <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface">${city.name}</span>
+                </span>
+                <span data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface tabular-nums">${score}</span>
+              </a>
+            </li>
+          `;
+        }).join('');
+      }
+
+      function renderMapDots() {
+        mapDotsLayer.innerHTML = CITIES.map((city) => {
+          const score = city.forecast[selectedDayIndex];
+          const tier = getTier(score);
+          const heatId = score >= 75 ? 'heat-dont-go' : score >= 50 ? 'heat-mid' : 'heat-go';
+          const isActive = city.id === activeCityId;
+          return `
+            <g class="map-dot cursor-pointer" data-city-id="${city.id}" transform="translate(${city.x}, ${city.y})">
+              <circle r="14" fill="transparent" />
+              <circle r="${isActive ? 15 : 10}" fill="url(#${heatId})" class="pulse-ring" />
+              <circle r="${isActive ? 7 : 5}" fill="url(#${heatId})" />
+              <circle r="${isActive ? 2.6 : 1.9}" fill="${tier.hex}" />
+              <circle r="${isActive ? 1.1 : 0.8}" fill="#F8FAFC" opacity="0.9" />
+            </g>
+          `;
+        }).join('');
+
+        mapDotsLayer.querySelectorAll('.map-dot').forEach((dot) => {
+          dot.addEventListener('click', () => {
+            activeCityId = dot.dataset.cityId;
+            renderAll();
+          });
+        });
+      }
+
+      function renderPopup() {
+        const city = CITIES.find((c) => c.id === activeCityId) || CITIES[0];
+        const score = city.forecast[selectedDayIndex];
+        const tier = getTier(score);
+        const day = DAYS[selectedDayIndex];
+
+        const leftPct = Math.min(Math.max((city.x / 760) * 100 + 3, 12), 62);
+        const topPct = Math.min(Math.max((city.y / 760) * 100 - 8, 8), 72);
+
+        mapPopupCard.style.left = `${leftPct.toFixed(1)}%`;
+        mapPopupCard.style.top = `${topPct.toFixed(1)}%`;
+        mapPopupCard.classList.remove('hidden');
+
+        mapPopupCard.innerHTML = `
+          <div class="flex items-center justify-between gap-gutter-sm">
+            <span data-design-text-token="title-md" class="font-title text-title-md text-on-surface">${city.name}</span>
+          </div>
+          <div class="flex items-center justify-between gap-gutter-sm py-gutter-xs px-gutter-sm rounded-sm bg-surface-container-low">
+            <div class="flex flex-col">
+              <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">Now</span>
+              <span data-design-text-token="title-md" class="font-title text-title-md text-on-surface tabular-nums">${city.now}</span>
+            </div>
+            <span class="material-symbols-outlined text-on-surface-variant" aria-hidden="true">arrow_forward</span>
+            <div class="flex flex-col items-end">
+              <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">${day.short}</span>
+              <span data-design-text-token="title-md" class="font-title text-title-md ${tier.textClass} tabular-nums">${score}</span>
+            </div>
+          </div>
+          <a href="../map-detail-desktop/MapDetailDesktop.html" class="inline-flex items-center text-on-primary-container hover:underline pt-gutter-xs cursor-pointer">
+            <span data-design-text-token="label-md" class="font-label text-label-md">View 7-day forecast</span>
+          </a>
+        `;
+      }
+
+      function renderAll() {
+        renderDateStrip();
+        renderCitiesList();
+        renderMapDots();
+        renderPopup();
+      }
+
+      citySearch.addEventListener('input', (e) => {
+        searchQuery = e.target.value;
+        renderCitiesList();
+      });
+
+      openAddModalBtn.addEventListener('click', () => {
+        newPlaceName.value = '';
+        modalBackdrop.hidden = false;
+        newPlaceName.focus();
+      });
+      closeModalBtn.addEventListener('click', () => { modalBackdrop.hidden = true; });
+      modalBackdrop.addEventListener('click', (e) => {
+        if (e.target === modalBackdrop) modalBackdrop.hidden = true;
+      });
+      addPlaceForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const name = newPlaceName.value.trim();
+        if (!name) return;
+        const id = name.toLowerCase().replace(/\s+/g, '-');
+        CITIES.unshift({
+          id,
+          name,
+          state: 'India',
+          x: 270,
+          y: 410,
+          now: 46,
+          forecast: [42, 45, 48, 52, 55, 51, 44],
+        });
+        activeCityId = id;
+        modalBackdrop.hidden = true;
+        renderAll();
+      });
+
+      renderAll();
+    })();
+  </script>
+</body>
+</html>

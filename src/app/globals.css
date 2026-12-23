@@ -1,0 +1,181 @@
+@import "tailwindcss";
+@import "leaflet/dist/leaflet.css";
+
+@theme inline {
+  --color-background: #1e222a;
+  --color-surface: #2a2f3a;
+  --color-surface-low: #242832;
+  --color-surface-container: #333946;
+  --color-outline-variant: #404656;
+  --color-on-surface: #f1f5f9;
+  --color-on-surface-variant: #94a3b8;
+  --color-primary: #ff6b35;
+  --color-primary-soft: rgba(255, 107, 53, 0.16);
+  --color-go: #10b981;
+  --color-mid: #f59e0b;
+  --color-dont-go: #ef4444;
+  --font-sans: var(--font-inter), "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-anton), "Anton", Impact, "Arial Narrow", sans-serif;
+}
+
+@layer base {
+  html,
+  body {
+    background-color: #1e222a;
+    color: #f1f5f9;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    overflow-x: hidden;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Smooth spring-like entrance ONLY on the main content pane (fixed sidebar stays motionless) */
+@keyframes cp-content-rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.cp-content-enter {
+  animation: cp-content-rise 280ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  will-change: opacity, transform;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cp-content-enter {
+    animation: none;
+  }
+}
+
+/* Soft glowing radial heat-point markers (no pulsing waves, no hard ring) */
+.cp-marker-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.cp-heat-bloom {
+  position: absolute;
+  inset: 0;
+  border-radius: 9999px;
+  pointer-events: none;
+  opacity: 0.78;
+  transition: transform 0.2s ease, opacity 0.2s ease;
+}
+
+.cp-heat-core {
+  position: relative;
+  border-radius: 9999px;
+  transition: transform 0.2s ease;
+}
+
+.cp-marker-wrap:hover .cp-heat-bloom,
+.cp-marker-active .cp-heat-bloom {
+  transform: scale(1.18);
+}
+
+.cp-marker-wrap:hover .cp-heat-core,
+.cp-marker-active .cp-heat-core {
+  transform: scale(1.22);
+}
+
+/* Dark matte slate theme applied to free keyless OpenStreetMap tiles */
+.cp-dark-tiles {
+  filter: invert(100%) hue-rotate(180deg) brightness(82%) contrast(94%) saturate(35%);
+}
+
+/* Dark Leaflet container & controls polish */
+.leaflet-container {
+  background: #1e222a !important;
+  font-family: var(--font-inter), "Inter", ui-sans-serif, system-ui, sans-serif !important;
+}
+
+.leaflet-control-zoom {
+  border: 1px solid #404656 !important;
+  border-radius: 10px !important;
+  overflow: hidden;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35) !important;
+}
+
+.leaflet-control-zoom a {
+  background-color: #2a2f3a !important;
+  color: #e2e8f0 !important;
+  border-bottom: 1px solid #404656 !important;
+}
+
+.leaflet-control-zoom a:hover {
+  background-color: #333946 !important;
+  color: #ffffff !important;
+}
+
+.leaflet-control-attribution {
+  background: rgba(30, 34, 42, 0.78) !important;
+  color: #64748b !important;
+  font-size: 9px !important;
+  backdrop-filter: blur(4px);
+}
+
+.leaflet-control-attribution a {
+  color: #94a3b8 !important;
+}
+
+/* Sleek dark popup card override */
+.cp-leaflet-popup .leaflet-popup-content-wrapper {
+  background: #31353f !important;
+  color: #f8fafc !important;
+  border: 1px solid #454b58 !important;
+  border-radius: 12px !important;
+  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.45) !important;
+  padding: 0 !important;
+}
+
+.cp-leaflet-popup .leaflet-popup-content {
+  margin: 0 !important;
+  width: 196px !important;
+}
+
+.cp-leaflet-popup-right .leaflet-popup-tip-container {
+  display: none !important;
+}
+
+.cp-leaflet-popup-right .leaflet-popup-content-wrapper::before {
+  content: "";
+  position: absolute;
+  left: -6px;
+  top: 50%;
+  transform: translateY(-50%) rotate(45deg);
+  width: 10px;
+  height: 10px;
+  background: #31353f;
+  border-left: 1px solid #454b58;
+  border-bottom: 1px solid #454b58;
+}
+
+.cp-leaflet-popup a.leaflet-popup-close-button {
+  color: #94a3b8 !important;
+  top: 8px !important;
+  right: 8px !important;
+}
+
+.cp-leaflet-popup a.leaflet-popup-close-button:hover {
+  color: #ffffff !important;
+}
