@@ -4,11 +4,16 @@ import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
-import { Loader2, Plus, Search, X } from "lucide-react";
+import { List, Loader2, Plus, Search, X } from "lucide-react";
 import type { DestinationSummaryDTO } from "@/lib/data/queries";
 import { CROWD_BENCHMARK, getPeakForDay } from "@/lib/similarity";
 import { cn, formatShortDate } from "@/lib/utils";
-import { LiveClockHeader, ProfileSidebarLink, type SidebarUser } from "./MapSidebar";
+import {
+  LiveClockHeader,
+  ProfileSidebarLink,
+  UserAvatar,
+  type SidebarUser,
+} from "./MapSidebar";
 
 const IndiaMap = dynamic(() => import("./IndiaMap"), {
   ssr: false,
@@ -57,6 +62,7 @@ export function OverviewClient({
   const [newCityCountry, setNewCityCountry] = useState("IN");
   const [discovering, setDiscovering] = useState(false);
   const [discoverError, setDiscoverError] = useState<string | null>(null);
+  const [drawerOpen, setDrawerOpen] = useState(false);
   const [removedIds, setRemovedIds] = useState<Set<string>>(() => new Set());
   const [listError, setListError] = useState<string | null>(null);
 
@@ -156,10 +162,34 @@ export function OverviewClient({
   };
 
   return (
-    <div className="min-h-screen flex flex-col lg:flex-row bg-[#1e222a]">
-      {/* Fixed 320px Dark Left Sidebar (Matches Stitch IndiaMapDesktop) */}
-      <aside className="w-full lg:w-[320px] shrink-0 bg-[#2a2f3a] border-b lg:border-b-0 lg:border-r border-[#404656] flex flex-col lg:fixed lg:inset-y-0 lg:left-0 lg:z-30">
-        <LiveClockHeader />
+    <div className="relative h-[100dvh] lg:h-auto lg:min-h-screen flex flex-col lg:flex-row bg-[#1e222a] overflow-hidden lg:overflow-visible">
+      {/* Mobile Drawer Backdrop */}
+      {drawerOpen && (
+        <div
+          aria-hidden="true"
+          onClick={() => setDrawerOpen(false)}
+          className="fixed inset-0 z-40 bg-black/60 backdrop-blur-[1px] lg:hidden"
+        />
+      )}
+
+      {/* Sidebar: slide-over drawer on mobile, fixed 320px left rail on desktop */}
+      <aside
+        className={cn(
+          "fixed inset-y-0 left-0 z-50 w-[86vw] max-w-[320px] lg:w-[320px] lg:z-30 shrink-0 bg-[#2a2f3a] border-r border-[#404656] flex flex-col transition-transform duration-200 ease-out",
+          drawerOpen ? "translate-x-0" : "-translate-x-full lg:translate-x-0"
+        )}
+      >
+        <div className="relative">
+          <LiveClockHeader />
+          <button
+            type="button"
+            aria-label="Close menu"
+            onClick={() => setDrawerOpen(false)}
+            className="lg:hidden absolute right-4 top-4 rounded-lg p-1.5 text-slate-400 hover:bg-[#333946] hover:text-white cursor-pointer"
+          >
+            <X className="h-5 w-5" />
+          </button>
+        </div>
 
         {/* Tracked Places KPI */}
         <div className="px-5 py-4 border-b border-[#404656]">
@@ -168,7 +198,7 @@ export function OverviewClient({
             Tracked Places
           </div>
           <p className="mt-1 text-4xl font-extrabold text-slate-100 tabular-nums leading-none">
-            {destinations.length}
+            {visibleDestinations.length}
           </p>
         </div>
 
@@ -225,7 +255,7 @@ export function OverviewClient({
         </div>
 
         {/* Cities List — clicking a city expands into /destinations/[id] */}
-        <div className="px-5 py-3.5 flex-1 max-h-[220px] lg:max-h-none overflow-y-auto space-y-2">
+        <div className="px-5 py-3.5 flex-1 overflow-y-auto space-y-2">
           <span className="block text-[10px] font-bold uppercase tracking-[0.12em] text-slate-400">
             Cities • {selectedDateLabel}
           </span>
@@ -317,8 +347,8 @@ export function OverviewClient({
         <ProfileSidebarLink user={currentUser} />
       </aside>
 
-      {/* Right Full-Bleed Real Dark India Map */}
-      <main className="relative flex-1 h-[56vh] min-h-[420px] lg:h-screen lg:ml-[320px] bg-[#1e222a] cp-content-enter">
+      {/* Full-Screen Dark India Map */}
+      <main className="relative flex-1 h-[100dvh] w-full lg:h-screen lg:ml-[320px] bg-[#1e222a] cp-content-enter">
         <IndiaMap
           destinations={filtered.length > 0 ? filtered : visibleDestinations}
           selectedDay={selectedDay}
@@ -326,6 +356,42 @@ export function OverviewClient({
           activeCityId={activeCityId}
           onSelectCity={setActiveCityId}
         />
+
+        {/* Mobile Floating Top Bar: Minimized drawer toggle + profile avatar */}
+        <div className="lg:hidden pointer-events-none fixed top-3 inset-x-3 z-20 flex items-center justify-between gap-2">
+          <button
+            type="button"
+            onClick={() => setDrawerOpen(true)}
+            className="pointer-events-auto inline-flex items-center gap-2 rounded-full border border-[#404656] bg-[#2a2f3a]/95 backdrop-blur-md px-3.5 py-2 text-xs font-bold text-slate-100 shadow-lg active:scale-95 transition cursor-pointer"
+          >
+            <List className="h-4 w-4 text-[#ff6b35]" />
+            <span>Cities ({visibleDestinations.length})</span>
+            <span className="text-slate-400 font-medium">• {selectedDateLabel}</span>
+          </button>
+
+          <Link
+            href="/profile"
+            aria-label="Open profile"
+            className="pointer-events-auto rounded-full shadow-lg border border-[#ff6b35]/60 bg-[#2a2f3a]/95 p-0.5"
+          >
+            <UserAvatar
+              src={currentUser?.image}
+              name={currentUser?.name}
+              className="h-8 w-8"
+              fallbackClassName="h-8 w-8 bg-[#ff6b35] text-xs text-white"
+            />
+          </Link>
+        </div>
+
+        {/* Mobile Bottom-Right Floating + Add City Button */}
+        <button
+          type="button"
+          aria-label="Add a city"
+          onClick={() => openAddModal("")}
+          className="lg:hidden fixed right-5 bottom-6 z-20 flex h-14 w-14 items-center justify-center rounded-full bg-[#ff6b35] hover:bg-[#ff7d4d] text-white shadow-[0_8px_28px_rgba(255,107,53,0.45)] active:scale-95 transition cursor-pointer"
+        >
+          <Plus className="h-7 w-7 stroke-[2.5]" />
+        </button>
       </main>
 
       {/* Dark Add City Modal */}

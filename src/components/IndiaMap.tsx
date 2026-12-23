@@ -184,7 +184,7 @@ export default function IndiaMap({
   return (
     <div
       ref={containerRef}
-      className="h-full w-full min-h-[420px] lg:min-h-screen z-0"
+      className="h-full w-full min-h-[100dvh] lg:min-h-screen z-0"
     />
   );
 }
