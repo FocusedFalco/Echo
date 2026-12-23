@@ -21,7 +21,7 @@ import { INDIA_CATALOG } from "@/lib/data/catalog";
 import { fetchHolidayWindow } from "@/lib/providers/nager";
 import { computeCrowdScore, type DailySignal } from "@/lib/scoring/engine";
 import { addDays, formatISODate } from "@/lib/utils";
-import { getDestinationDetail } from "@/lib/data/queries";
+import { getDestinationDetail, linkDestinationToUser } from "@/lib/data/queries";
 
 export const dynamic = "force-dynamic";
 
@@ -99,6 +99,9 @@ export async function POST(request: Request) {
       .limit(1);
 
     if (existing.length > 0) {
+      if (session.user.id) {
+        await linkDestinationToUser(session.user.id, id);
+      }
       const detail = await getDestinationDetail(id);
       return NextResponse.json({
         alreadyExists: true,
@@ -424,6 +427,10 @@ export async function POST(request: Request) {
       confidence: forecast.confidence,
       computedAt: nowIso,
     });
+
+    if (session.user.id) {
+      await linkDestinationToUser(session.user.id, id);
+    }
 
     const detail = await getDestinationDetail(id);
     return NextResponse.json({

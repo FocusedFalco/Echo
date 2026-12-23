@@ -1,4 +1,4 @@
-import { desc, eq } from "drizzle-orm";
+import { and, desc, eq } from "drizzle-orm";
 import { db } from "@/db";
 import { seedDatabase } from "@/db/seed";
 import { ensureDbSchema } from "@/db/bootstrap";
@@ -8,6 +8,7 @@ import {
   dailySnapshots,
   destinations,
   ingestionRuns,
+  userDestinations,
   venues,
 } from "@/db/schema";
 import { getAllQuotaSummaries } from "@/lib/quota";
@@ -316,6 +317,59 @@ export async function getAllDestinationSummaries(): Promise<DestinationSummaryDT
     })
     .filter((item): item is DestinationSummaryDTO => item !== null)
     .sort((a, b) => b.scoreDay5 - a.scoreDay5);
+}
+
+/**
+ * Returns only the destinations tracked by a specific user.
+ * New users with zero links receive [] without touching shared cached cities.
+ */
+export async function getUserDestinationSummaries(
+  userId: string
+): Promise<DestinationSummaryDTO[]> {
+  await ensureSeeded();
+  if (!userId) return [];
+
+  const links = await db
+    .select({ destinationId: userDestinations.destinationId })
+    .from(userDestinations)
+    .where(eq(userDestinations.userId, userId));
+
+  if (links.length === 0) return [];
+  const allowed = new Set(links.map((l) => l.destinationId));
+  const all = await getAllDestinationSummaries();
+  return all.filter((d) => allowed.has(d.id));
+}
+
+export async function linkDestinationToUser(
+  userId: string,
+  destinationId: string
+): Promise<void> {
+  await ensureDbSchema();
+  if (!userId || !destinationId) return;
+  await db
+    .insert(userDestinations)
+    .values({
+      userId,
+      destinationId,
+      addedAt: new Date().toISOString(),
+    })
+    .onConflictDoNothing();
+}
+
+export async function unlinkDestinationFromUser(
+  userId: string,
+  destinationId: string
+): Promise<void> {
+  await ensureDbSchema();
+  if (!userId || !destinationId) return;
+  await db
+    .delete(userDestinations)
+    .where(
+      and(
+        eq(userDestinations.userId, userId),
+        eq(userDestinations.destinationId, destinationId)
+      )
+    );
 }
 
 export async function getDestinationDetail(

@@ -6,7 +6,7 @@ import { auth } from "@/lib/auth";
 import { db } from "@/db";
 import { ensureDbSchema } from "@/db/bootstrap";
 import { users } from "@/db/schema";
-import { getAllDestinationSummaries } from "@/lib/data/queries";
+import { getUserDestinationSummaries } from "@/lib/data/queries";
 import { CROWD_BENCHMARK } from "@/lib/similarity";
 import { cn } from "@/lib/utils";
 import { LiveClockHeader, ProfileSidebarLink, UserAvatar } from "@/components/MapSidebar";
@@ -22,7 +22,7 @@ export default async function ProfilePage() {
 
   await ensureDbSchema();
   const [destinations, dbUserRows] = await Promise.all([
-    getAllDestinationSummaries(),
+    getUserDestinationSummaries(session.user.id ?? ""),
     session.user.email
       ? db
           .select()

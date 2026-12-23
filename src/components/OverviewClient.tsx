@@ -200,15 +200,29 @@ export function OverviewClient({
           <span className="block text-[10px] font-bold uppercase tracking-[0.12em] text-slate-400">
             Cities • {selectedDateLabel}
           </span>
-          {filtered.length === 0 ? (
+          {destinations.length === 0 && !query.trim() ? (
+            <div className="rounded-lg border border-dashed border-[#404656] bg-[#242832] p-4 text-center space-y-2.5">
+              <p className="text-xs text-slate-400">
+                No tracked cities yet. Add a city to start tracking its peak
+                crowd score.
+              </p>
+              <button
+                type="button"
+                onClick={() => openAddModal("")}
+                className="rounded-md bg-[#ff6b35] px-3.5 py-1.5 text-xs font-bold text-white hover:opacity-90 cursor-pointer"
+              >
+                + Add City
+              </button>
+            </div>
+          ) : filtered.length === 0 ? (
             <div className="rounded-lg border border-dashed border-[#404656] bg-[#242832] p-3 text-center space-y-2">
               <p className="text-xs text-slate-400">
-                &ldquo;{query.trim()}&rdquo; not on map yet.
+                &ldquo;{query.trim()}&rdquo; not on your map yet.
               </p>
               <button
                 type="button"
                 onClick={() => openAddModal(query.trim())}
-                className="rounded-md bg-[#ff6b35] px-3 py-1.5 text-xs font-bold text-white hover:opacity-90"
+                className="rounded-md bg-[#ff6b35] px-3 py-1.5 text-xs font-bold text-white hover:opacity-90 cursor-pointer"
               >
                 + Add &ldquo;{query.trim()}&rdquo;
               </button>
@@ -219,12 +233,12 @@ export function OverviewClient({
                 const peak = getPeakForDay(dest, selectedDay);
                 const isSelected = dest.id === activeCityId;
                 return (
-                  <li key={dest.id}>
+                  <li key={dest.id} className="group relative flex items-center">
                     <Link
                       href={`/destinations/${dest.id}`}
                       onMouseEnter={() => setActiveCityId(dest.id)}
                       className={cn(
-                        "flex items-center justify-between rounded-md px-3 py-2 text-sm transition-colors",
+                        "flex-1 flex items-center justify-between rounded-md px-3 py-2 text-sm transition-colors",
                         isSelected
                           ? "bg-[#333946] text-white"
                           : "text-slate-300 hover:bg-[#333946] hover:text-white"
@@ -239,10 +253,26 @@ export function OverviewClient({
                         />
                         <span className="truncate font-medium">{dest.name}</span>
                       </span>
-                      <span className="text-xs font-bold tabular-nums text-slate-200">
+                      <span className="text-xs font-bold tabular-nums text-slate-200 group-hover:mr-5 transition-all">
                         {Math.round(peak)}
                       </span>
                     </Link>
+                    <button
+                      type="button"
+                      title={`Remove ${dest.name}`}
+                      aria-label={`Remove ${dest.name}`}
+                      onClick={async (e) => {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        await fetch(`/api/destinations/${dest.id}/untrack`, {
+                          method: "DELETE",
+                        });
+                        router.refresh();
+                      }}
+                      className="opacity-0 group-hover:opacity-100 absolute right-2 p-0.5 text-slate-400 hover:text-red-400 transition-opacity cursor-pointer"
+                    >
+                      <X className="h-3.5 w-3.5" />
+                    </button>
                   </li>
                 );
               })}

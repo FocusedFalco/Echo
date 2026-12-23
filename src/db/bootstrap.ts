@@ -114,6 +114,12 @@ export async function ensureDbSchema() {
         created_at TEXT NOT NULL,
         updated_at TEXT NOT NULL
       )`,
+      `CREATE TABLE IF NOT EXISTS user_destinations (
+        user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+        destination_id TEXT NOT NULL REFERENCES destinations(id) ON DELETE CASCADE,
+        added_at TEXT NOT NULL,
+        PRIMARY KEY (user_id, destination_id)
+      )`,
     ],
     "write"
   );
