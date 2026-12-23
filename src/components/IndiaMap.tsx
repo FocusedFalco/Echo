@@ -63,7 +63,7 @@ export default function IndiaMap({
     const map = L.map(containerRef.current, {
       center: [22.4, 79.8],
       zoom: isMobile ? 4 : 5,
-      minZoom: 4,
+      minZoom: 2,
       maxZoom: 12,
       zoomControl: true,
       scrollWheelZoom: true,

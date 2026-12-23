@@ -64,6 +64,60 @@ function titleCase(input: string): string {
     .join(" ");
 }
 
+async function geocodePlace(
+  query: string,
+  countryCode: string
+): Promise<{ lat: number; lon: number; countryCode?: string } | null> {
+  const fetchNominatim = async (params: URLSearchParams) => {
+    const res = await fetch(
+      `https://nominatim.openstreetmap.org/search?${params.toString()}`,
+      {
+        headers: { "User-Agent": "EchoCrowdMap/1.0" },
+        signal: AbortSignal.timeout(5000),
+      }
+    );
+    if (!res.ok) return null;
+    const rows = (await res.json()) as Array<{
+      lat: string;
+      lon: string;
+      address?: { country_code?: string };
+    }>;
+    const hit = rows[0];
+    if (!hit) return null;
+    const lat = Number(hit.lat);
+    const lon = Number(hit.lon);
+    if (!Number.isFinite(lat) || !Number.isFinite(lon)) return null;
+    return {
+      lat,
+      lon,
+      countryCode: hit.address?.country_code?.toUpperCase(),
+    };
+  };
+
+  try {
+    const scoped = new URLSearchParams({
+      q: query,
+      format: "json",
+      limit: "1",
+      addressdetails: "1",
+      countrycodes: countryCode.toLowerCase(),
+    });
+    const scopedHit = await fetchNominatim(scoped);
+    if (scopedHit) return scopedHit;
+
+    // Fallback to global search if user forgot to change the Country dropdown
+    const globalParams = new URLSearchParams({
+      q: query,
+      format: "json",
+      limit: "1",
+      addressdetails: "1",
+    });
+    return await fetchNominatim(globalParams);
+  } catch {
+    return null;
+  }
+}
+
 export async function POST(request: Request) {
   try {
     const session = await auth();
@@ -240,11 +294,18 @@ export async function POST(request: Request) {
       },
     ]);
 
+    const geocoded = catalogMatch
+      ? { lat: catalogMatch.lat, lon: catalogMatch.lon, countryCode: catalogMatch.countryCode }
+      : await geocodePlace(cityName, countryCode);
+    const resolvedLat = geocoded?.lat ?? 0;
+    const resolvedLon = geocoded?.lon ?? 0;
+    const resolvedCountry = geocoded?.countryCode ?? countryCode;
+
     await db.insert(destinations).values({
       id,
       name: cityName,
-      state: countryCode,
-      countryCode,
+      state: catalogMatch?.state ?? resolvedCountry,
+      countryCode: resolvedCountry,
       category,
       tagline: `Live discovered destination • baseline set from today's market`,
       airportIata: "—",
@@ -253,8 +314,8 @@ export async function POST(request: Request) {
       baselineMedianPrice,
       baselineSeats: 0,
       isOutdoor,
-      lat: 0,
-      lon: 0,
+      lat: resolvedLat,
+      lon: resolvedLon,
       accentColor,
       isActive: true,
     });
